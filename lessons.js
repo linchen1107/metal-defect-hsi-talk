@@ -34,16 +34,18 @@
   const lightRGB = l => wlRGB(l) || NIRC;
   const lightName = l => (l === 'WL' ? 'white light' : l < 450 ? 'violet-blue light' : l < 495 ? 'blue light' : l < 570 ? 'green light' : l < 590 ? 'yellow light' : l < 750 ? 'red light' : 'near-infrared light');
 
-  const LESSON_HINTS = {"demo-A1": "First pick 300, 470 and 850 nm and compare the wave spacing with the range the human eye can see; Play only moves the wave forward.", "demo-A2": "Switch between multispectral and hyperspectral to see how the same curve is split into a few wide bands or many narrow ones.", "demo-A3": "Pick White light first, then 470 nm, and compare whether the spectrum covers a wide range or is concentrated near one wavelength.", "demo-A4": "Keep the same defect and switch between White light and 505 nm to see how the brightness difference between the dent and the background changes.", "demo-B1": "First compare the scattered short lines before the polarizer with the uniform direction after it, then rotate the analyzer to see how the camera brightness changes.", "demo-B2": "Pick 30°, 60° and 90° and match the white component, the brightness square and the position on the curve; then try the automatic rotation.", "demo-B4": "First switch between White light and monochromatic light, then add the polarizer; compare how the images are grouped and how many components each pixel has.", "demo-C1": "Click the automatic orbit or drag the lamp azimuth and watch how the bright area moves near the yellow-circled dent; then compare with and without polarization.", "demo-C2": "First pick 470 nm and look at the blue cells and the response of the B curve; then change the wavelength and compare which channel is more sensitive.", "demo-D1": "First press play and follow the current image and the marker on the curve; then click the image on the right and compare the brightness at the same position across the 15 images.", "demo-D2": "First click 'Just 2x brighter' to see the brightness values double while the score stays the same; then click 'Brightness ratio changed' to see why it differs from the normal background."};
+  const LESSON_HINTS = {"demo-A1": "First pick 300, 470 and 850 nm and compare the wave spacing with the range the human eye can see.", "demo-A2": "Switch between multispectral and hyperspectral to see how the same curve is split into a few wide bands or many narrow ones.", "demo-A3": "Pick White light first, then 470 nm, and compare whether the spectrum covers a wide range or is concentrated near one wavelength.", "demo-A4": "Keep the same defect and switch between White light and 505 nm to see how the brightness difference between the dent and the background changes.", "demo-B1": "First compare the scattered short lines before the polarizer with the uniform direction after it, then rotate the analyzer to see how the camera brightness changes.", "demo-B2": "Pick 30°, 60° and 90° and match the white component, the brightness square and the position on the curve.", "demo-B4": "First switch between White light and monochromatic light, then add the polarizer; compare how the images are grouped and how many components each pixel has.", "demo-C1": "Drag the lamp azimuth and watch how the bright area moves near the yellow-circled dent; then compare with and without polarization.", "demo-C2": "First pick 470 nm and look at the blue cells and the response of the B curve; then change the wavelength and compare which channel is more sensitive.", "demo-D1": "Pick an image from the list and follow the marker on the curve; then click the image on the right and compare the brightness at the same position across the 15 images.", "demo-D2": "First click 'Just 2x brighter' to see the brightness values double while the score stays the same; then click 'Brightness ratio changed' to see why it differs from the normal background."};
 
   // canvas that keeps its CSS width, redraws on resize and on every control change, and animates while
   // on screen and playing. Lessons start paused so readers can inspect the initial state.
-  function stage(root, height, draw) {
+  function stage(root, height, draw, opts) {
+    const still = true; // all lessons are static: the figure changes only when the viewer changes a control
     const cv = $('canvas', { class: 'lz-cv' });
     const play = $('button', { type: 'button', class: 'lz-play' });
     const restart = $('button', { type: 'button', class: 'lz-tog', text: 'Replay' });
     if (LESSON_HINTS[root.id] && root.id !== 'demo-D2') root.append($('p', { class: 'lz-observe', text: 'What to look for: ' + LESSON_HINTS[root.id] }));
-    root.append($('div', { class: 'lz-wrap' }, cv), $('div', { class: 'lz-playbar' }, play, restart));
+    root.append($('div', { class: 'lz-wrap' }, cv));
+    if (!still) root.append($('div', { class: 'lz-playbar' }, play, restart));
     const ctx = cv.getContext('2d');
     const S = { W: 0, H: 0, t: 0, vis: false, raf: 0, last: 0, playing: false };
     const label = () => { play.textContent = S.playing ? '⏸ Pause' : '▶ Play animation'; play.setAttribute('aria-pressed', String(S.playing)); };
@@ -67,6 +69,7 @@
       if (S.vis && S.playing) S.raf = requestAnimationFrame(frame); else S.last = 0;
     }
     S.redraw = () => { if (!S.raf) S.raf = requestAnimationFrame(frame); };
+    ['input', 'change', 'click'].forEach(ev => root.addEventListener(ev, () => S.redraw()));
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { S.vis = es[0].isIntersecting; if (S.vis) S.redraw(); }).observe(cv);
     else S.vis = true;
     if ('ResizeObserver' in window) new ResizeObserver(() => { size(); S.redraw(); }).observe(cv);
@@ -180,7 +183,7 @@
       const xa = x0 + 10;
       ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5; ctx.beginPath();
       ctx.moveTo(xa, y0 - amp - 4); ctx.lineTo(xa, y0 - amp - 8); ctx.lineTo(xa + px, y0 - amp - 8); ctx.lineTo(xa + px, y0 - amp - 4); ctx.stroke();
-      text(ctx, `One wavelength = ${lam} nm`, xa, y0 - amp - 13, { size: 12, color: '#e2e8f0' });
+      text(ctx, `One wavelength = ${lam} nm, frequency f = c / λ ≈ ${(3e8 / (lam * 1e-9) / 1e12).toFixed(0)} THz`, xa, y0 - amp - 13, { size: 12, color: '#e2e8f0' });
       if (!c) text(ctx, 'Invisible to the eye; a camera may still see it', W / 2, y0 + amp + 22, { align: 'center', color: '#cbd5e1' });
       // spectrum bar
       const by = H - 78, bh = 22, X = l => x0 + ((l - 200) / (1100 - 200)) * (x1 - x0);
@@ -270,8 +273,6 @@
       const N = { hyper: '144', multi: '8', rgb: '3', paper: '15' }[mode];
       text(ctx, `${N} numbers per pixel`, W - 20, T + 4, { align: 'right', bold: true, color: '#fbbf24', size: 14 });
     });
-    root.querySelector('.lz-playbar .lz-tog').addEventListener('click', () => { since = 0; S.redraw(); });
-    root.querySelector('.lz-play').addEventListener('click', () => { if(S.playing) since = S.t; });
     note.textContent = A2TXT[mode]; root.append(note);
   });
 
@@ -345,14 +346,8 @@
     const lights = ['WL', ...LEDS];
     const sd = seg('Defect', [[1, 'Defect I dent'], [2, 'Defect II small dent'], [3, 'Defect III scratch']], d, v => { d = v; draw(); });
     const sl = seg('Illumination', lights.map(l => [l, l === 'WL' ? 'White light' : l + ' nm']), src, v => { stop(); src = v; draw(); });
-    const play = $('button', { type: 'button', class: 'lz-tog', text: '▶ Auto play', 'aria-pressed': 'false' });
-    function stop() { if (timer) { clearInterval(timer); timer = 0; play.textContent = '▶ Auto play'; play.setAttribute('aria-pressed', 'false'); } }
-    play.addEventListener('click', () => {
-      if (timer) { stop(); return; }
-      play.textContent = '⏸ Pause'; play.setAttribute('aria-pressed', 'true');
-      timer = setInterval(() => { src = lights[(lights.indexOf(src) + 1) % lights.length]; sl.set(src); draw(); }, 1800);
-    });
-    root.append(row(sd.el), row(sl.el, play));
+    function stop() {}
+    root.append(row(sd.el), row(sl.el));
     const lamp = $('div', { class: 'lz-lamp' });
     const grid = $('div', { class: 'lz-shots' });
     const note = $('p', { class: 'note' });
@@ -385,9 +380,8 @@
     const parts = [];
     const tp = toggle('Polarizer in front of lamp', pol, v => { pol = v; parts.length = 0; });
     const st = slider('Polarization direction after reflection (illustrative, degrees)', 0, 90, 1, twist, v => (twist = v));
-    const sa = slider('Analyzer angle (degrees)', 0, 180, 1, ana, v => { ana = v; spin = false; ts.set(false); });
-    const ts = toggle('Auto-rotate analyzer', spin, v => { spin = v; if(v) S.playing = true; S.syncLabel(); S.redraw(); });
-    root.append(row(tp, st), row(sa, ts));
+    const sa = slider('Analyzer angle (degrees)', 0, 180, 1, ana, v => { ana = v; });
+    root.append(row(tp, st), row(sa));
     const readout = $('p', { class: 'note' });
     let shown = 0, lastText = 0;
     const S = stage(root, w => (w < 560 ? 250 : 270), (ctx, W, H, t, dt, still) => {
@@ -463,10 +457,9 @@
   mount('B2', root => {
     let th = 0, phi = 0, spin = false;
     const sp = slider('Incident polarization direction φ (degrees)', 0, 180, 1, phi, v => (phi = v));
-    const sa = slider('Analyzer angle θ (degrees)', 0, 180, 1, th, v => { th = v; spin = false; ts.set(false); });
-    const ts = toggle('Auto-rotate', spin, v => { spin = v; if(v) S.playing = true; S.syncLabel(); S.redraw(); });
-    const q = seg('Angles used in the paper', [[30, '30°'], [60, '60°'], [90, '90°']], 0, v => { th = v; spin = false; ts.set(false); sa.set(v); });
-    root.append(row(sp, sa, ts), row(q.el));
+    const sa = slider('Analyzer angle θ (degrees)', 0, 180, 1, th, v => { th = v; });
+    const q = seg('Angles used in the paper', [[30, '30°'], [60, '60°'], [90, '90°']], 0, v => { th = v; sa.set(v); });
+    root.append(row(sp, sa), row(q.el));
     const S = stage(root, w => (w < 560 ? 420 : 260), (ctx, W, H, t, dt) => {
       if (spin) { th = (th + dt * 30) % 180; sa.set(Math.round(th)); }
       q.set(Math.round(th));
@@ -496,7 +489,6 @@
     });
     root.append($('p', { class: 'note', text: 'The analyzer passes the component of the electric field along its transmission axis. For ideal linearly polarized light, the most light passes when the directions are parallel, none when they are perpendicular, and in between it varies as cos² (Malus\'s law). Brightness in the chart takes the light before the analyzer as 100%. The paper shot at 30°, 60° and 90° but does not say what the angle is measured from (Section IV).' }));
     void S;
-    root.querySelectorAll('.lz-playbar button').forEach(button => button.addEventListener('click', () => { if(S.playing) { spin = true; ts.set(true); S.redraw(); } }));
   });
 
   // ======================= B3 the acquisition set-up (Fig. 1) =======================
@@ -512,18 +504,15 @@
       $('div', {}, $('span', { text: 'After the analyzer' }), $('div', { class: 'lz-light-track' }, afterFill), value));
     const sm = seg('Illumination', [[true, '(a) With polarizer'], [false, '(b) Polarizer removed']], pol, v => { pol = v; jump(1); });
     const sl = seg('Source', [['WL', 'White light'], [470, '470 nm'], [505, '505 nm'], [630, '630 nm'], [850, '850 nm']], src, v => { src = v; jump(0); });
-    const sa = seg('Analyzer angle', [[30, '30°'], [60, '60°'], [90, '90°']], ana, v => { ana = v; spin = false; tsp.set(false); jump(3); });
-    const tsp = toggle('Rotate analyzer continuously', spin, v => { spin = v; step = 3; S.t = 9; S.playing = v; S.syncLabel(); S.redraw(); });
+    const sa = seg('Analyzer angle', [[30, '30°'], [60, '60°'], [90, '90°']], ana, v => { ana = v; jump(3); });
     const steps = seg('Steps', titles.map((v,i)=>[i,v]), step, v => jump(v));
     const previous = $('button', { type: 'button', class: 'lz-tog', text: 'Previous' });
     const next = $('button', { type: 'button', class: 'lz-tog', text: 'Next' });
     previous.addEventListener('click', () => jump(Math.max(0, step - 1)));
     next.addEventListener('click', () => jump(Math.min(3, step + 1)));
-    root.append(row(steps.el), row(sm.el,sl.el),row(sa.el,tsp), $('div', { class: 'lz-focus-copy' }, stepTitle, cue));
-    function jump(v) { step = v; spin = false; tsp.set(false); S.t = v * 3; S.playing = false; S.syncLabel(); S.redraw(); }
+    root.append(row(steps.el), row(sm.el,sl.el),row(sa.el), $('div', { class: 'lz-focus-copy' }, stepTitle, cue));
+    function jump(v) { step = v; S.redraw(); }
     const S = stage(root, 380, (ctx, W, H, t, dt, still) => {
-      if (spin) { step = 3; ana = (ana + dt * 30) % 180; sa.set(Math.round(ana)); }
-      else if (!still) { step = Math.min(3, Math.floor(t / 3)); if (t >= 12) { S.playing = false; S.t = 0; S.syncLabel(); } }
       steps.set(step); previous.disabled = step === 0; next.disabled = step === 3;
       const transmission = pol ? Math.cos(rad(ana - 25)) ** 2 : 0.5;
       const copies = [
@@ -577,11 +566,10 @@
         ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();
       }
       text(ctx,'Arrow: travel direction  Line: field direction',24,H-20,{size:13,color:'#94a3b8'});
-    });
+    }, { still: true });
     root.append(row(previous,next),result,
-      $('p',{class:'note',text:'First play the 4-step walkthrough, then compare analyzer angles. The percentages take the light before the analyzer as 100%; in this example the polarization direction of the reflected light is fixed at 25° to show how angle relates to brightness.'}));
-    S.playing=false;S.syncLabel();S.redraw();
-    root.querySelector('.lz-playbar .lz-tog').addEventListener('click', () => { spin = false; tsp.set(false); step = 0; S.redraw(); });
+      $('p',{class:'note',text:'Step through the 4 stages with Previous and Next, then compare analyzer angles. The percentages take the light before the analyzer as 100%; in this example the polarization direction of the reflected light is fixed at 25° to show how angle relates to brightness.'}));
+    S.redraw();
     const original=$('div',{class:'lz-original'});
     original.append($('h4',{text:'Compare with Fig. 1 of the paper'}),$('figure',{class:'figure'},$('img',{src:'figs/benmoussat12-fig1-real.png',alt:'Fig. 1 of the paper: the image acquisition system'}),$('figcaption',{text:'(a) A polarizer in front of the light source; (b) the polarizer in front of the light source removed. The analyzer stays in front of the camera in both.'})));
     root.append(original);
@@ -657,13 +645,12 @@
     let az = 30, el = 35, auto = false, src = 'WL', pol = false, ana = 90;
     const N = 180, P = buildPart(N), off = document.createElement('canvas'); off.width = off.height = N;
     const octx = off.getContext('2d'), im = octx.createImageData(N, N);
-    const sAz = slider('Lamp azimuth (degrees)', 0, 360, 1, az, v => { az = v; auto = false; tA.set(false); S.redraw(); });
-    const tA = toggle('Lamp orbits automatically', auto, v => { auto = v; if(v) S.playing = true; S.syncLabel(); S.redraw(); });
+    const sAz = slider('Lamp azimuth (degrees)', 0, 360, 1, az, v => { az = v; S.redraw(); });
     const sEl = slider('Lamp elevation (degrees)', 8, 85, 1, el, v => { el = v; S.redraw(); });
     const sS = seg('Source', [['WL', 'White light'], [470, '470 nm'], [505, '505 nm'], [630, '630 nm'], [850, '850 nm']], src, v => { src = v; S.redraw(); upd(); });
     const sP = seg('Polarizer in front of lamp', [[false, 'Off'], [true, 'On']], pol, v => { pol = v; S.redraw(); upd(); });
     const sAn = slider('Analyzer (degrees)', 0, 90, 1, ana, v => { ana = v; S.redraw(); });
-    root.append(row(sAz, tA, sEl), row(sS.el, sP.el, sAn));
+    root.append(row(sAz, sEl), row(sS.el, sP.el, sAn));
     const note = $('p', { class: 'note' });
     const S = stage(root, w => Math.round(Math.min(w * 0.62, 420)), (ctx, W, H, t, dt) => {
       if (auto) { az = (az + dt * 40) % 360; sAz.set(Math.round(az)); }
@@ -714,7 +701,6 @@
         + (src !== 'WL' && src > 750 ? ' Near-infrared light is invisible to the eye; it is shown here as the grayscale a camera would capture.' : '');
     }
     root.append(note); upd();
-    root.querySelectorAll('.lz-playbar button').forEach(button => button.addEventListener('click', () => { if(S.playing) { auto = true; tA.set(true); S.redraw(); } }));
   });
 
   // ======================= C2 how a colour camera records colour =======================
@@ -737,11 +723,11 @@
       const narrow = W < 560, r = read(), gx = narrow ? W / 2 - 96 : 30, gy = narrow ? 50 : 60, cs = 32, n = 6;
       const CC = { R: [248, 113, 113], G: [74, 222, 128], B: [96, 165, 250] }, chOf = (i, j) => (j % 2 === 0 ? (i % 2 === 0 ? 'R' : 'G') : i % 2 === 0 ? 'G' : 'B');
       // photons falling on the sensor
-      if (!still && Math.random() < dt * 30) parts.push({ x: gx + Math.random() * cs * n, y: gy - 46, l: src === 'WL' ? 420 + Math.random() * 300 : src });
-      for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.y += dt * 110; if (p.y > gy) { parts.splice(i, 1); continue; } const c = wlRGB(p.l); ctx.fillStyle = c ? rgba(c) : 'rgba(148,163,184,.7)'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill(); }
+      // static: one light gives one fixed response per cell (no moving photons, no pulsing)
+      { const c = src === 'WL' ? [255, 248, 220] : wlRGB(src); ctx.fillStyle = c ? rgba(c, 0.85) : 'rgba(148,163,184,.7)'; ctx.fillRect(gx, gy - 30, cs * n, 8); text(ctx, src === 'WL' ? 'Incoming light: white' : `Incoming light: ${src} nm`, gx, gy - 38, { size: 11, color: '#94a3b8' }); }
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-        const c = chOf(i, j), v = clamp(r[c], 0, 1), pulse = 0.85 + 0.15 * Math.sin(t * 6 + i + j);
-        ctx.fillStyle = rgba(CC[c], 0.12 + 0.88 * v * pulse); ctx.fillRect(gx + i * cs + 1, gy + j * cs + 1, cs - 2, cs - 2);
+        const c = chOf(i, j), v = clamp(r[c], 0, 1);
+        ctx.fillStyle = rgba(CC[c], 0.12 + 0.88 * v); ctx.fillRect(gx + i * cs + 1, gy + j * cs + 1, cs - 2, cs - 2);
         text(ctx, c, gx + i * cs + cs / 2, gy + j * cs + cs / 2 + 4, { align: 'center', size: 11, color: v > 0.5 ? '#0f1419' : '#cbd5e1' });
       }
       text(ctx, 'Bayer pattern: one color per cell', gx, gy + n * cs + 20, { size: 12, color: '#94a3b8' });
@@ -756,7 +742,7 @@
       text(ctx,'Wavelength (nm)',x1,y1+30,{align:'right',size:11,color:'#94a3b8'});
       if (src !== 'WL') { ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(src), y0); ctx.lineTo(X(src), y1); ctx.stroke(); ctx.setLineDash([]); ['R', 'G', 'B'].forEach(c => { ctx.fillStyle = rgba(CC[c]); ctx.beginPath(); ctx.arc(X(src), Y(resp(c, src)), 5, 0, 7); ctx.fill(); }); }
       else { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(X(400), y0, X(750) - X(400), y1 - y0); }
-    });
+    }, { still: true });
     function upd() {
       const r = read(), p = c => Math.round(100 * Math.min(1, r[c])) + '%';
       note.textContent = `${src === 'WL' ? 'White light' : src + ' nm'}: R ${p('R')}, G ${p('G')}, B ${p('B')}. `
@@ -793,7 +779,7 @@
     const workspace = $('div', { class: 'lz-cube-workspace' },
       $('div', { class: 'lz-cube-panel' }, $('h4', { text: 'Same position, 15 image components' }), box),
       $('div', { class: 'lz-preview-panel' }, $('h4', { text: 'Pick one image and read the same pixel' }), row($('label', {}, 'Current image ', layerSelect)), preview, readout));
-    root.append(workspace, plotWrap, $('p', { class: 'note', text: 'First choose the yellow or blue sample point, then click the image on the right. The curve below updates with the brightness of this position across the 15 images; during playback, the marker moves through the components in order. The horizontal axis is the shooting condition, not continuous wavelength.' }));
+    root.append(workspace, plotWrap, $('p', { class: 'note', text: 'First choose the yellow or blue sample point, then click the image on the right. The curve below updates with the brightness of this position across the 15 images. The horizontal axis is the shooting condition, not continuous wavelength.' }));
     let cvs = [], plotS, lastActive = -1;
     function movePoint(x, y) {
       const d = HSI.defects[k]; picks[selected] = [clamp(x, 0, d.W - 1), clamp(y, 0, d.H - 1)];
@@ -878,18 +864,15 @@
   mount('D2', root => {
     let scale = 1, diff = 0, pulse = false;
     const cases = seg('Try an example first', [['same', 'Same as background'], ['brighter', 'Just 2x brighter'], ['different', 'Brightness ratio changed']], 'same', v => {
-      pulse = false; tP.set(false); S.playing = false; S.syncLabel();
       diff = v === 'different' ? (Math.atan2(100, 100) - Math.atan2(50, 100)) * 180 / Math.PI : 0;
       scale = v === 'brighter' ? 2 : v === 'different' ? Math.hypot(100, 100) / Math.hypot(100, 50) : 1;
       sS.set(scale); sD.set(diff); S.redraw();
     });
-    const sS = slider('Multiply all brightness by', 0.3, 2.2, 0.01, scale, v => { scale = v; pulse = false; tP.set(false); cases.set(null); }, v => v.toFixed(2) + ' ×');
-    const tP = toggle('Auto brighten and dim', pulse, v => { pulse = v; if(v) { cases.set(null); S.playing = true; } S.syncLabel(); S.redraw(); });
+    const sS = slider('Multiply all brightness by', 0.3, 2.2, 0.01, scale, v => { scale = v; cases.set(null); }, v => v.toFixed(2) + ' ×');
     const sD = slider('Change the brightness ratio (angle)', 0, 60, 1, diff, v => { diff = v; cases.set(null); }, v => v.toFixed(1) + '°');
-    root.append(row(cases.el), row(sS, tP, sD));
+    root.append(row(cases.el), row(sS, sD));
     const realBox = $('p', { class: 'note' }), conclusion = $('p', {class:'lz-observe'});
     const S = stage(root, w => (w < 560 ? 520 : 330), (ctx, W, H, t) => {
-      if (pulse) { scale = 0.95 + 0.6 * Math.sin(t * 1.4); sS.set(+scale.toFixed(2)); }
       const ref = [100, 50], ang0 = Math.atan2(ref[1], ref[0]), a1 = ang0 + rad(diff), len = Math.hypot(...ref);
       const x = [Math.cos(a1) * len * scale, Math.sin(a1) * len * scale];
       conclusion.textContent = diff < 0.001
@@ -914,8 +897,8 @@
       text(ctx, 'White light', bx + gw / 2, by + bh + 16, { align: 'center', size: 11, color: '#94a3b8' });
       text(ctx, 'Monochromatic', bx + gw * 1.5, by + bh + 16, { align: 'center', size: 11, color: '#94a3b8' });
       text(ctx, `Similarity score ${Math.cos(rad(diff)).toFixed(3)}`, bx, by + bh + 34, { size: 12.5, color: '#e2e8f0' }); text(ctx, 'Closer to 1 = more background-like', bx, by + bh + 50, { size: 12, color: '#94a3b8' });
-    });
-    root.insertBefore(conclusion, root.querySelector('.lz-playbar'));
+    }, { still: true });
+    root.append(conclusion);
     root.append($('p', {class:'note', text:'Try it: first raise all the brightness together, then change the brightness ratio. The former only changes the arrow length; the latter changes the angle and the similarity score.'}));
     // the same on real pixels: defect centre and background against the whole-image mean spectrum
     const k = 1, d = HSI.defects[k], N = d.H * d.W; bandImage(k, 0);
@@ -925,6 +908,5 @@
     const aC = samAngle(sc, mean), aB = samAngle(sb, mean), aH = samAngle(sc.map(v => v * 0.5), mean);
     realBox.textContent = `Comparison on the 15 images: using the mean spectrum of the whole image as the reference, the angle at the defect center is ${aC.toFixed(1)}° and at a background pixel ${aB.toFixed(1)}°. When the defect pixel is dimmed by half, the angle is still ${aH.toFixed(1)}°, so SAM keeps this difference.`;
     root.append(realBox); void S;
-    root.querySelectorAll('.lz-playbar button').forEach(button => button.addEventListener('click', () => { if(S.playing) { pulse = true; tP.set(true); cases.set(null); S.redraw(); } }));
   });
 })();

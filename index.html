@@ -189,6 +189,10 @@
   .lz-pixel-values .yellow { color:var(--gold); } .lz-pixel-values .blue { color:#2f6fb3; }
   .lesson select { max-width:100%; font:inherit; padding:6px 10px; }
   @media (prefers-reduced-motion:reduce) { .lz-shot,.lz-thumb,.lz-layer { animation:none; } }
+  /* static page: no fade-in, no scan playback */
+  .lz-shot, .lz-thumb, .lz-layer, .lz-cube3d.stacked .lz-layer { animation:none !important; }
+  .lz-lamp { transition:none; }
+  .ai-play, .ai-all { display:none !important; }
 
   #demo-B3 .lz-focus-copy { min-height:105px; margin:16px 0 12px; padding:14px 18px; border-left:3px solid var(--accent); background:#f6efe3; }
   #demo-B3 .lz-focus-title { margin:0 0 6px; font-size:19px; color:var(--accent); }
@@ -597,8 +601,8 @@ dfn[data-term]{font-style:normal;font-weight:600;color:#2b2622;border-bottom:2px
 </section>
 <section id="core-demo" data-toc="item" data-tag="Demo" data-toc-name="Defect detection demo"><div class="ag-guide" id="algorithms-demo">
     <h4>Find the dent using brightness records under different lighting</h4>
-    <p class="al-route">First compare white light with monochromatic light, then play the scan, and finally adjust the threshold.</p>
-    <p>The left image is the metal part. The right image shows the area the algorithm outlines. Play the scan first, then move the threshold. Is the dent found? Is normal surface also flagged?</p>
+    <p class="al-route">First compare white light with monochromatic light, then adjust the threshold.</p>
+    <p>The left image is the metal part. The right image shows the area the algorithm outlines. Move the threshold. Is the dent found? Is normal surface also flagged?</p>
     <div class="ag-controls"><label>Image to analyze <select class="ai-cube"><option value="12">Monochromatic light: 12 components</option><option value="3">White light: 3 components</option><option value="15">All: 15 components</option></select></label><span>Compare first</span><button data-method="SAM">SAM: brightness ratios</button><button data-method="RX">RX: background anomalies</button></div>
     <div class="ag-controls"><span>Other methods</span><button data-method="SID">SID</button><button data-method="TAU">TAU</button><button data-method="AMF">AMF</button><button data-method="ACE">ACE</button><span class="ag-family">AMF and ACE use the center of the dent as the template.</span></div>
     <div class="ai-toolbar"><label>Preview lighting <select class="ai-light"><option value="5">505 nm · G channel</option><option value="1">White light · G channel</option><option value="12">850 nm · R channel</option></select></label><button class="ai-play">▶ Watch how it searches</button><button class="ai-all">Show full result</button><span class="ai-progress" aria-live="polite"></span></div>
@@ -607,7 +611,7 @@ dfn[data-term]{font-style:normal;font-weight:600;color:#2b2622;border-bottom:2px
     <div class="ai-threshold"><label>Decision threshold <input type="range" class="ai-eta" min="0" max="1" step=".001" aria-label="Decision threshold"><output class="ai-eta-value"></output></label><span>Left: flag more / Right: flag less</span></div>
     <p class="ai-outcome" aria-live="polite"></p>
     <div class="ai-inspect"><div><h5>Why is this position flagged?</h5><p class="ai-point"></p><p class="ai-explain"></p><div class="ag-controls"><button class="ai-dent">View dent center</button><button class="ai-bg">View normal background</button></div></div><div><p class="ai-chart-label">Yellow: selected position / Blue: comparison reference</p><canvas class="ai-spectrum" aria-label="Brightness curves of the selected position and the reference"></canvas></div></div>
-    <p class="ag-caption">The starting threshold is set to find at least 90% of the dent, which makes it easier to compare the wrongly flagged areas. The preview lighting only changes the image shown behind the result. The image to analyze decides which brightness values the algorithm uses. SAM, SID, and TAU use the average of the whole image set as the reference. RX compares against the background mean and its covariance. Each method's scores are scaled separately to 0–1, so their sizes cannot be compared directly. The scan animation reveals the pixel-by-pixel results in order.</p>
+    <p class="ag-caption">The starting threshold is set to find at least 90% of the dent, which makes it easier to compare the wrongly flagged areas. The preview lighting only changes the image shown behind the result. The image to analyze decides which brightness values the algorithm uses. SAM, SID, and TAU use the average of the whole image set as the reference. RX compares against the background mean and its covariance. Each method's scores are scaled separately to 0–1, so their sizes cannot be compared directly.</p>
   </div></section>
 <section id="report-result" data-toc="item" data-tag="Result" data-toc-name="Results and limits"><h2>What results does this paper report?</h2><p>In this paper's SAM comparison, when each method is set to find at least 90% of the defect pixels, the monochromatic-light combination gives fewer false alarms than the white-light combination. The effect of polarization depends on the setting.</p><p class="opening-source">In the paper: Fig. 3, Section V. The experiments include 3 artificial defects. For the full results and limits, see the <a href="#s5">results explanation</a> and the <a href="#s6">limits explanation</a>.</p></section>
 
@@ -700,7 +704,7 @@ dfn[data-term]{font-style:normal;font-weight:600;color:#2b2622;border-bottom:2px
     <h3><span class="chip">A1</span>Wavelength and color of light</h3>
     <p class="src">In the paper: <a class="ann" href="annotated.html#s2c">Section II-C</a></p>
     <dl><dt>Everyday example</dt><dd>A rainbow spreads from violet to red, and each color has a different wavelength. A TV remote sends out infrared light that your eyes cannot see, but a phone camera pointed at it often can.</dd>
-      <dt>What it is</dt><dd>Light is a wave. The distance between two neighboring wave peaks is called the <dfn data-term="wavelength">wavelength</dfn>, measured in nm (nanometers). The human eye sees roughly 380 to 750 nm. Shorter than this range is ultraviolet light. Just beyond visible red is <dfn data-term="near-infrared">near-infrared</dfn> light. Human eyes cannot see it, and whether a camera can sense it depends on the sensor and the filter.</dd>
+      <dt>What it is</dt><dd>Light is a wave. The distance between two neighboring wave peaks is called the <dfn data-term="wavelength">wavelength</dfn>, measured in nm (nanometers). Wavelength and frequency are linked by the speed of light: wavelength = speed of light ÷ frequency (λ = c / f). A shorter wavelength means a higher frequency. The human eye sees roughly 380 to 750 nm. Shorter than this range is ultraviolet light. Just beyond visible red is <dfn data-term="near-infrared">near-infrared</dfn> light. Human eyes cannot see it, and whether a camera can sense it depends on the sensor and the filter.</dd>
       <dt>How the paper uses it</dt><dd>Machine vision cameras commonly use light from 380 to 1100 nm (Section II-C). The paper's camera can sense up to 1000 nm, so near-infrared LED lighting from 780 to 940 nm can be used (Section IV).</dd></dl>
     <div class="demo" id="demo-A1"></div>
   </section>
@@ -728,7 +732,8 @@ dfn[data-term]{font-style:normal;font-weight:600;color:#2b2622;border-bottom:2px
 <section class="kp" id="kp-B1" data-kp="B1" data-toc="item" data-tag="B1" data-toc-name="Polarization: two fences">
     <h3><span class="chip">B1</span>What polarization is: two fences</h3>
     <p class="src">In the paper: <a class="ann" href="annotated.html#s2b">Section II-B</a></p>
-    <dl><dt>What it is</dt><dd>First, think of the "electric field direction" as the direction in which light vibrates. In the figure, the light travels to the right, and the short lines show the vibration direction. In ordinary lamp light the directions are scattered, which is called unpolarized light. After passing through a <dfn data-term="polarizer">polarizer</dfn>, the directions all match, and the light becomes linearly <dfn data-term="polarization">polarized</dfn> light. A polarizer works like a "fence" that keeps only one vibration direction. More precisely, it lets through the part of the electric field along its transmission direction. The electric field vibrates perpendicular to the direction the light travels.</dd>
+    <dl><dt>Everyday example</dt><dd>Ordinary light vibrates in every direction around the line it travels along. A polarizer is like a very narrow slit: only the vibration along the slit passes, and every other direction is blocked. Put a second polarizer behind the first and turn it 90°: the two slits cross and no light passes. This is why a phone screen can turn black when you look at it through polarized sunglasses.</dd>
+      <dt>What it is</dt><dd>First, think of the "electric field direction" as the direction in which light vibrates. In the figure, the light travels to the right, and the short lines show the vibration direction. In ordinary lamp light the directions are scattered, which is called unpolarized light. After passing through a <dfn data-term="polarizer">polarizer</dfn>, the directions all match, and the light becomes linearly <dfn data-term="polarization">polarized</dfn> light. A polarizer works like a "fence" that keeps only one vibration direction. More precisely, it lets through the part of the electric field along its transmission direction. The electric field vibrates perpendicular to the direction the light travels.</dd>
       <dt>How the paper uses it</dt><dd>A polarizer is placed in front of the lamp to set the polarization direction of the incoming light. Another polarizer, called the <dfn data-term="analyzer">analyzer</dfn>, is placed in front of the camera. Rotating it shows how the brightness of the reflected light changes. The polarization of light reflected from metal depends on the material, the surface direction, and the geometry. The paper uses this to add observation information about the defect, and it does not directly rebuild the defect's 3D shape (Section II-B).</dd></dl>
     <div class="demo" id="demo-B1"></div>
   </section>
@@ -1157,7 +1162,7 @@ dfn[data-term]{font-style:normal;font-weight:600;color:#2b2622;border-bottom:2px
 <script src="formula-reference.js?v=report-20261005-3-en"></script>
 <script src="data.js"></script>
 <script src="demos.js?v=report-20261005-2-en"></script>
-<script src="lessons.js?v=readable-20261005-4-en7"></script>
+<script src="lessons.js?v=feedback-20261205-2"></script>
 <script src="algorithms-guide.js?v=image-20261005-en2"></script>
 <script src="extra-lessons.js?v=20261005-1-en4"></script>
 <script src="algorithm-lessons.js?v=readable-20261005-4-en4"></script>
