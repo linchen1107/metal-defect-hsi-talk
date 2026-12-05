@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>論文報告講稿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+  body { margin: 0; background: #faf8f4; color: #2b2622; font: 17px/1.75 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 36px 22px 80px; }
+  h1 { font: 600 28px/1.3 Lora, Georgia, serif; color: #1a2744; margin: 0 0 12px; }
+  h2 { font: 600 21px/1.4 Lora, Georgia, serif; color: #1a2744; margin: 34px 0 6px; padding-top: 14px; border-top: 1px solid #e2d6c3; }
+  p { margin: 6px 0; } ul { margin: 6px 0; padding-left: 1.3em; } li { margin: 3px 0; }
+  b { color: #1a2744; } hr { border: 0; border-top: 2px solid #d8ccb8; margin: 26px 0; }
+  code { background: #f1e8da; padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+  a { color: #b4532a; } .back { font-size: 14px; margin-bottom: 18px; }
+blockquote{margin:14px 0;padding:12px 18px;border-left:4px solid #b4532a;background:#f1e8da}blockquote p{margin:5px 0}code{overflow-wrap:anywhere}</style></head>
+<body><main><p class="back"><a href="talk.html">報告頁面</a> · 中文版 · <a href="talk-script-en.html">English</a></p>
+<h1>論文報告講稿</h1>
+<p>配合 <a href="talk.html">報告頁面</a> 使用。各段依「畫面」「操作」「口述」排列；英文按鈕名稱與網頁一致。</p>
+<p>架構：開場 → 1 問題定義 → 2 核心方法 → 3 系統架構 → 4 缺陷判定 → 5 實驗結果 → 6 評析與後續方向。時間分配以總長 25 分鐘估算。</p>
+<h2>開場：論文主旨與架構（1 分鐘）</h2>
+<p><b>畫面：</b> 頁面頂端的論文主旨與 6 段架構。</p>
+<p><b>口述：</b></p>
+<blockquote><p>本報告介紹 Benmoussat 等人於 2012 年發表的論文，主題為金屬零件的表面缺陷檢測。</p><p>論文主旨：金屬表面具強烈鏡面反射，在單一照明下，缺陷的成像對比不穩定。作者在多種照明條件下逐一成像，將影像疊合為偽光譜立方體，再以背景光譜為參考進行比對。</p><p>報告依序說明問題定義、核心方法、系統架構、缺陷判定、實驗結果，以及評析與後續方向。</p></blockquote>
+<h2>1 問題定義：單一照明可能使缺陷失去對比（3 分鐘）</h2>
+<p><b>畫面：</b> 1-1 同一條刮痕在不同照明下的影像；1-2 金屬表面的反射亮區。</p>
+<p><b>操作：</b> 至 <a href="talk.html#kp-A4">1-1</a>，選 <code>Defect III scratch</code>，依序選 <code>White light</code>、<code>470 nm</code>、<code>850 nm</code>。至 <a href="talk.html#kp-C1">1-2</a>，拖動 <code>Lamp azimuth (degrees)</code>。</p>
+<p><b>口述：</b></p>
+<blockquote><p>同一條刮痕在白光與 505 nm 照明下清晰可見，在 470 nm 下呈斷續點狀，在 850 nm 下幾乎無法辨識。缺陷與背景的亮度差過小時，演算法無法區分兩者。</p><p>成因為鏡面反射：記錄到的亮度取決於光源位置、表面法向量與相機位置。凹痕表面傾斜，因此在影像中可能變亮，也可能變暗。</p><p>傳統做法是先設計單一照明，再擷取特徵並分類，例如本篇引用的 Zhang 等人 2011 年研究。若照明未能凸顯缺陷，後續步驟無法補救。</p></blockquote>
+<p><b>銜接：</b> 既然單一照明不可靠，如何結合多種照明下的影像？</p>
+<p>依據：Table II、Section I、參考文獻 [1]。此處同時切換照明與通道，未單獨隔離波長效應。</p>
+<h2>2 核心方法：以光源切換取得光譜資訊（8 分鐘，本篇主要貢獻）</h2>
+<p><b>畫面：</b> 2-1 波長與頻率；2-2 光譜、多光譜與高光譜；2-3 LED 光源與光源光譜的影響；2-4 取得光譜立方體的 2 種方式。</p>
+<p><b>操作：</b> 至 <a href="talk.html#kp-A1">2-1</a>，依序選 <code>470 nm blue</code>、<code>850 nm NIR</code>；2-2 切換 <code>Multispectral</code> 與 <code>Hyperspectral</code>；2-3 比較 <code>White light</code> 與 <code>470 nm</code>；2-4 為文字說明。</p>
+<p><b>口述（2-1 波長）：</b></p>
+<blockquote><p>光是電磁波，相鄰兩波峰的距離稱為波長，單位為 nm（奈米）。波長與頻率以光速連結：λ = c / f；波長越短，頻率越高。</p><p>人眼可見範圍約為 380 至 750 nm；短於 380 nm 為紫外光，長於 750 nm 為紅外光。本篇相機的感測上限為 1000 nm。</p></blockquote>
+<p><b>口述（2-2 光譜成像）：</b></p>
+<blockquote><p>光譜表示光強度隨波長的分布。多光譜影像記錄少數寬波段；高光譜影像記錄大量窄而相鄰的波段，保留較細的光譜變化。一般彩色相機僅記錄紅、綠、藍 3 個相互重疊的寬波段。</p></blockquote>
+<p><b>口述（2-3 光源）：</b></p>
+<blockquote><p>相機接收的光，是光源光譜經物體反射後的結果，因此量測值同時取決於光源光譜與物體反射率。</p><p>日光燈與一般白光 LED 針對人眼設計，光譜僅有少數尖峰；鎢絲燈與太陽光的光譜平滑連續。高光譜量測因此必須註明光源。</p><p>本篇使用 1 個白光 LED（400 至 750 nm）與 9 組單色 LED（470 至 940 nm）。</p></blockquote>
+<p><b>口述（2-4 兩種取得方式）：</b></p>
+<blockquote><p>取得光譜立方體有 2 種方式。第 1 種固定寬頻光源，在接收端以濾片、稜鏡、光柵或計算方法分離波段；以計算方法分離時，須由混合後的訊號反推各波段的成分，此為主要難點。</p><p>第 2 種依序切換窄頻光源，每個波段取得 1 張影像；例如 33 個通道需要 33 種光源。各波段自始即分離，無須反推。</p><p>本篇採用第 2 種方式。其技術瓶頸在於硬體：需要大量波長可控的光源。</p></blockquote>
+<p><b>銜接：</b> 採用光源切換後，成像系統如何實作？</p>
+<p>依據：Section I、II-A、II-C、II-D、IV、Table I。多光譜與高光譜沒有通用的波段數分界；2-3 的光源光譜說明與 2-4 的分類屬背景知識，非論文內容。</p>
+<h2>3 系統架構（5 分鐘）</h2>
+<p><b>畫面：</b> 3-1 偏振；3-2 成像系統；3-3 彩色相機通道；3-4 4 種照明組合；3-5 偽光譜立方體。</p>
+<p><b>操作：</b> 至 <a href="talk.html#kp-B1">3-1</a>，拖動 <code>Analyzer angle (degrees)</code>，並指出下方 Malus 公式卡的 30°、60°、90°。至 <a href="talk.html#kp-B3">3-2</a>，以 <code>Next</code> 逐步檢視光路。3-3 選 <code>470 nm</code>。3-4 切換 <code>White light WL</code> 與 <code>Monochromatic light ML (9 arrays)</code>，再切換 <code>Polarizer in front of lamp</code>。至 <a href="talk.html#kp-D1">3-5</a>，按 <code>Reset to default defect and background positions</code>，再由 <code>Current image</code> 選取數張影像。</p>
+<p><b>口述（3-1 偏振）：</b></p>
+<blockquote><p>非偏振光的電場在垂直於傳播方向的平面上朝各方向振動。偏振片僅允許單一方向的分量通過，作用相當於狹縫；通過後的光為線偏振光。</p><p>兩片偏振片互相正交時，穿透率為 0。依馬呂斯定律（Malus's law），穿透比例為兩者夾角餘弦的平方，夾角 30°、60°、90° 分別對應 75%、25%、0%。</p></blockquote>
+<p><b>口述（3-2 成像系統）：</b></p>
+<blockquote><p>光源由上方照射金屬零件，反射光經相機前的檢偏器（analyzer）進入相機。偏振模式在燈前加裝偏振片；非偏振模式移除燈前偏振片，檢偏器仍保留。檢偏器設為 30°、60°、90° 分別成像。</p></blockquote>
+<p><b>口述（3-3 彩色相機）：</b></p>
+<blockquote><p>彩色相機以拜耳濾鏡（Bayer filter）取得 R、G、B 三個通道，各通道對不同波長的響應不同。470 nm 照明下，R、G、B 的響應約為 3%、30%、82%；R 通道訊號過低，故不採用。近紅外照明僅採用 R 通道。</p></blockquote>
+<p><b>口述（3-4 照明組合與 3-5 偽光譜立方體）：</b></p>
+<blockquote><p>白光與單色光各自搭配非偏振或偏振照明，形成 UWL、PWL、UML、PML 4 種組合，分別產生 3、9、12、36 個成分，合併後為 60 個成分。</p><p>每種照明與通道的組合對應 1 張灰階影像。將影像疊合後，每個像素得到一組亮度值，稱為偽光譜；所有影像構成偽光譜立方體。</p><p>以非偏振照明為例，共 15 張影像：白光 3 個通道，加上單色光保留的 12 個通道。</p></blockquote>
+<p><b>銜接：</b> 每個像素具有一組偽光譜後，如何區分缺陷與背景？</p>
+<p>依據：Fig. 1、Section II-B、II-D、IV、Table I、II。偽光譜的橫軸為拍攝條件，不是連續波長；本篇未由偏振直接重建 3D 形狀。</p>
+<h2>4 缺陷判定（2 分鐘）</h2>
+<p><b>畫面：</b> 4-1 SAM 的向量夾角；4-2 門檻值與誤圈、漏圈。</p>
+<p><b>操作：</b> 至 <a href="talk.html#kp-D2">4-1</a>，依序點 <code>Same as background</code>、<code>Just 2x brighter</code>、<code>Brightness ratio changed</code>。至 <a href="talk.html#kp-E1">4-2</a>，選 <code>SAM</code>，點 <code>Find at least 90%</code>。</p>
+<p><b>口述：</b></p>
+<blockquote><p>光譜角映射（Spectral Angle Mapper, SAM）將受測像素與參考背景的偽光譜視為向量，計算兩者夾角。整組亮度等比例縮放時夾角不變；亮度比例改變時夾角增大，該像素即較不像背景。</p><p>分數經門檻值判定：門檻高則漏圈缺陷，門檻低則誤圈背景。</p><p>此步驟以背景為基準進行比對，不涉及機器學習，不是本篇的主要貢獻。論文另比較 SID、TAU、RX、AMF、ACE 5 種方法，說明置於備用章節。</p></blockquote>
+<p><b>銜接：</b> 在相同的偵測要求下，白光與單色光照明的結果有何差異？</p>
+<p>依據：Section III-C、式 (4)、Section IV、V。比例縮放不變的條件為整組乘上同一正數且紀錄非零。</p>
+<h2>5 實驗結果（4 分鐘）</h2>
+<p><b>畫面：</b> 偵測示範的誤圈背景，以及 <code>Background marked by mistake</code> 數值。</p>
+<p><b>操作：</b> 至 <a href="talk.html#core-demo">偵測示範</a>，選 <code>SAM: brightness ratios</code>。將 <code>Image to analyze</code> 設為 <code>White light: 3 components</code>，再改為 <code>Monochromatic light: 12 components</code>。不移動門檻值，以兩次切換後的起始門檻值比較。</p>
+<p><b>口述：</b></p>
+<blockquote><p>評分條件為：各方法先調整門檻值，使至少 90% 的缺陷像素被偵測；此時被誤判的背景像素比例即為誤報率（false alarm rate, FAR）。</p><p>本頁的凹痕示範中，白光的背景誤報率約為 26.59%，單色光組合約為 0.17%。</p><p>論文比較 6 種方法與 3 個人工缺陷。依 Table III，SAM 在缺陷 I、II、III 的平均誤報率（AFAR）分別為 0.50%、0.01%、1.32%，均為各缺陷中最低。</p><p>在論文比較的 SAM 設定下，單色光組合的誤報率低於白光；加入偏振的效果則不一致。</p></blockquote>
+<p><b>銜接：</b> 上述結果的可信範圍為何？後續應如何發展？</p>
+<p>依據：Table III、Fig. 3、Section V。示範讀值若與講稿不符，以畫面讀值為準；AFAR 為跨設定平均，不可視為單一偵測圖的誤報率。</p>
+<h2>6 評析與後續方向（3 分鐘）</h2>
+<p><b>畫面：</b> <a href="talk.html#ch-critique">評析章節</a> 的問題清單。</p>
+<p><b>操作：</b> 僅指出以下 3 項限制，不逐條宣讀清單。</p>
+<p><b>口述：</b></p>
+<blockquote><p>本篇結論有 3 項限制。</p><p>第 1，驗證案例僅 3 個人工製造的缺陷：直徑 2 mm 的凹痕、直徑約 0.5 mm 的小凹痕與長 6 mm 的刮痕，均非自然產生。本方法不含機器學習，此限制並非訓練樣本不足，而是驗證案例過少，不足以推論至產線工件。</p><p>第 2，白光立方體有 3 個成分，單色光立方體有 12 個成分。誤報率降低可能來自照明種類，也可能來自成分數量；實驗未分離這兩項變因。</p><p>第 3，論文未說明缺陷範圍的標註方法，評分無法重現。</p><p>後續方向包括：在成分數相同的條件下比較照明、以實際產線工件驗證並公開標註方法，以及實作波長可控的光源硬體。</p></blockquote>
+<p><b>結論：</b></p>
+<blockquote><p>本篇以光源切換取得偽光譜，再以背景比對判定缺陷。其貢獻在於光譜取得方式，而非偵測演算法。</p></blockquote>
+<h2>提問備用</h2>
+<p><b>為何稱為偽光譜？</b></p>
+<blockquote><p>高光譜影像記錄大量窄而相鄰的波段。本篇的數值來自不同照明、偏振與相機通道的組合，並非連續波段的量測，故稱偽光譜。</p></blockquote>
+<p><b>另外 5 種方法比較什麼？</b></p>
+<blockquote><p>SID 比較各亮度占總和的比例分布；TAU 比較亮度的排序。</p><p>RX 計算受測紀錄與背景平均的馬氏距離（Mahalanobis distance），考慮背景的共變異。</p><p>AMF 以已知缺陷紀錄為樣板，依背景共變異加權。ACE 再除以受測紀錄的加權長度，使整組等比例縮放時分數不變。</p></blockquote>
+<p><b>各公式如何銜接？</b></p>
+<blockquote><p>6 種方法各自計算分數，並非依序執行的 6 個步驟。</p><p>各方法先統一分數方向，再以門檻值圈選，對照標註計算偵測率與誤報率，最後比較偵測至少 90% 缺陷像素時的誤報率。</p></blockquote>
+<p><b>標註為何重要？</b>（示範見完整版 <a href="index.html#kp-E3">index.html</a>）</p>
+<blockquote><p>判定結果不變而標準答案改變時，正確圈選、誤圈與漏圈的數量隨之改變。標註須依缺陷證據決定，不得為提高分數而調整。</p></blockquote>
+<p><b>不需缺陷樣板，是否即無須人工介入？</b></p>
+<blockquote><p>不需缺陷樣板，但仍可能須選取背景像素，評分亦須缺陷標註。以整組影像平均作為參考可省去選取背景像素，但平均值可能混入缺陷。</p></blockquote>
+<p><b>論文是否僅有 90% 這一項結果？</b></p>
+<blockquote><p>否。ROC 曲線呈現不同門檻值下的偵測率與誤報率；表格則比較偵測至少 90% 缺陷像素時的誤報率，再跨設定取平均。</p></blockquote>
+<p><b>0% 誤報與非零平均是否矛盾？</b></p>
+<blockquote><p>不矛盾。單一設定的誤報率可為 0%，其他設定仍可能有誤報，平均即非 0%。須先確認比較對象為單一設定或多組設定的平均。</p></blockquote>
+<p><b>視覺語言模型（VLM）是否為本篇方法？</b></p>
+<blockquote><p>否。以視覺語言模型讀取影像與偵測圖並描述疑似缺陷，為報告者提出的後續構想，尚未驗證其描述的正確性。</p></blockquote>
+<h2>用語注意事項</h2>
+<ul>
+<li>不說「不同即為缺陷」；應說「差異用於計分，再以門檻值圈選疑似缺陷」。</li>
+<li>不說「偵測較多故較佳」；應說「偵測至少 90% 缺陷像素時，背景誤報率較低」。</li>
+<li>不說「作者測試所有光源」；應說「作者比較白光、9 組單色光與不同偏振設定」。</li>
+<li>不說「陰影在各種照明下比例必然相同」；僅整組等比例縮放時 SAM 分數不變，實際陰影未必符合此條件。</li>
+</ul>
+</main>
+</body></html>
