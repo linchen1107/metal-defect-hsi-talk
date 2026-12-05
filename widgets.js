@@ -602,7 +602,7 @@ dfn[data-term]{font-style:normal;font-weight:600;color:#f1f5f9;border-bottom:2px
         eqs.forEach(e => f.append(el('a', { href: '#' + e.id, class: 'kp-eq', text: e.dataset.tag || e.id })));
         nav.append(f);
       }
-      const tag = x => (x.dataset.kp || x.id.replace(/^kp-/, ''));
+      const tag = x => (x.dataset.tag || x.dataset.kp || x.id.replace(/^kp-/, ''));
       const side = el('span', { class: 'kp-step' });
       if (kps[i - 1]) side.append(el('a', { href: '#' + kps[i - 1].id, text: '← ' + tag(kps[i - 1]) }));
       if (document.getElementById('map-formulas')) side.append(el('a', { href: '#map-formulas', text: 'Formula map' }));

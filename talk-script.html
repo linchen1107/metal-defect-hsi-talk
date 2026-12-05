@@ -43,7 +43,7 @@ blockquote{margin:14px 0;padding:12px 18px;border-left:4px solid #b4532a;backgro
 <p>依據：Section I、II-A、II-C、II-D、IV、Table I。多光譜與高光譜沒有通用的波段數分界；2-3 的光源光譜說明與 2-4 的分類屬背景知識，非論文內容。</p>
 <h2>3 系統架構（5 分鐘）</h2>
 <p><b>畫面：</b> 3-1 偏振；3-2 成像系統；3-3 彩色相機通道；3-4 4 種照明組合；3-5 偽光譜立方體。</p>
-<p><b>操作：</b> 至 <a href="talk.html#kp-B1">3-1</a>，拖動 <code>Analyzer angle (degrees)</code>，並指出下方 Malus 公式卡的 30°、60°、90°。至 <a href="talk.html#kp-B3">3-2</a>，以 <code>Next</code> 逐步檢視光路。3-3 選 <code>470 nm</code>。3-4 切換 <code>White light WL</code> 與 <code>Monochromatic light ML (9 arrays)</code>，再切換 <code>Polarizer in front of lamp</code>。至 <a href="talk.html#kp-D1">3-5</a>，按 <code>Reset to default defect and background positions</code>，再由 <code>Current image</code> 選取數張影像。</p>
+<p><b>操作：</b> 至 <a href="talk.html#kp-B1">3-1</a>，拖動 <code>Analyzer angle (degrees)</code>，並指出下方 Malus 公式卡的 30°、60°、90°。至 <a href="talk.html#kp-B3">3-2</a>，以 <code>Next</code> 逐步檢視光路。3-3 指出論文 Fig. 2 的拜耳濾鏡排列。3-4 切換 <code>White light WL</code> 與 <code>Monochromatic light ML (9 arrays)</code>，再切換 <code>Polarizer in front of lamp</code>。至 <a href="talk.html#kp-D1">3-5</a>，按 <code>Reset to default defect and background positions</code>，再由 <code>Current image</code> 選取數張影像。</p>
 <p><b>口述（3-1 偏振）：</b></p>
 <blockquote><p>非偏振光的電場在垂直於傳播方向的平面上朝各方向振動。偏振片僅允許單一方向的分量通過，作用相當於狹縫；通過後的光為線偏振光。</p><p>兩片偏振片互相正交時，穿透率為 0。依馬呂斯定律（Malus's law），穿透比例為兩者夾角餘弦的平方，夾角 30°、60°、90° 分別對應 75%、25%、0%。</p></blockquote>
 <p><b>口述（3-2 成像系統）：</b></p>
@@ -62,8 +62,8 @@ blockquote{margin:14px 0;padding:12px 18px;border-left:4px solid #b4532a;backgro
 <p><b>銜接：</b> 在相同的偵測要求下，白光與單色光照明的結果有何差異？</p>
 <p>依據：Section III-C、式 (4)、Section IV、V。比例縮放不變的條件為整組乘上同一正數且紀錄非零。</p>
 <h2>5 實驗結果（4 分鐘）</h2>
-<p><b>畫面：</b> 偵測示範的誤圈背景，以及 <code>Background marked by mistake</code> 數值。</p>
-<p><b>操作：</b> 至 <a href="talk.html#core-demo">偵測示範</a>，選 <code>SAM: brightness ratios</code>。將 <code>Image to analyze</code> 設為 <code>White light: 3 components</code>，再改為 <code>Monochromatic light: 12 components</code>。不移動門檻值，以兩次切換後的起始門檻值比較。</p>
+<p><b>畫面：</b> 偵測示範的誤圈背景與 <code>Background marked by mistake</code> 數值 → 5-1 ROC 曲線 → 5-2 Table III 結果。</p>
+<p><b>操作：</b> 至 <a href="talk.html#core-demo">偵測示範</a>，選 <code>SAM: brightness ratios</code>。將 <code>Image to analyze</code> 設為 <code>White light: 3 components</code>，再改為 <code>Monochromatic light: 12 components</code>。不移動門檻值，以兩次切換後的起始門檻值比較。至 <a href="talk.html#kp-E2">5-1</a>，指出 ROC 曲線上偵測至少 90% 缺陷像素的位置；至 <a href="talk.html#report-result">5-2</a> 說明 Table III。</p>
 <p><b>口述：</b></p>
 <blockquote><p>評分條件為：各方法先調整門檻值，使至少 90% 的缺陷像素被偵測；此時被誤判的背景像素比例即為誤報率（false alarm rate, FAR）。</p><p>本頁的凹痕示範中，白光的背景誤報率約為 26.59%，單色光組合約為 0.17%。</p><p>論文比較 6 種方法與 3 個人工缺陷。依 Table III，SAM 在缺陷 I、II、III 的平均誤報率（AFAR）分別為 0.50%、0.01%、1.32%，均為各缺陷中最低。</p><p>在論文比較的 SAM 設定下，單色光組合的誤報率低於白光；加入偏振的效果則不一致。</p></blockquote>
 <p><b>銜接：</b> 上述結果的可信範圍為何？後續應如何發展？</p>
@@ -73,7 +73,7 @@ blockquote{margin:14px 0;padding:12px 18px;border-left:4px solid #b4532a;backgro
 <p><b>操作：</b> 僅指出以下 3 項限制，不逐條宣讀清單。</p>
 <p><b>口述：</b></p>
 <blockquote><p>本篇結論有 3 項限制。</p><p>第 1，驗證案例僅 3 個人工製造的缺陷：直徑 2 mm 的凹痕、直徑約 0.5 mm 的小凹痕與長 6 mm 的刮痕，均非自然產生。本方法不含機器學習，此限制並非訓練樣本不足，而是驗證案例過少，不足以推論至產線工件。</p><p>第 2，白光立方體有 3 個成分，單色光立方體有 12 個成分。誤報率降低可能來自照明種類，也可能來自成分數量；實驗未分離這兩項變因。</p><p>第 3，論文未說明缺陷範圍的標註方法，評分無法重現。</p><p>後續方向包括：在成分數相同的條件下比較照明、以實際產線工件驗證並公開標註方法，以及實作波長可控的光源硬體。</p></blockquote>
-<p><b>結論：</b></p>
+<p><b>結論（6-4）：</b></p>
 <blockquote><p>本篇以光源切換取得偽光譜，再以背景比對判定缺陷。其貢獻在於光譜取得方式，而非偵測演算法。</p></blockquote>
 <h2>提問備用</h2>
 <p><b>為何稱為偽光譜？</b></p>
