@@ -76,8 +76,8 @@
     malus(card) {
       const d = slider('θ − φ (degrees)', 0, 90, 1, 30);
       mount(card, [d], () => {
-        const a = d.get(), v = Math.cos(a * Math.PI / 180) ** 2;
-        return String.raw`I / \cc{I_0} = \cos^{2}(\ca{${a}^\circ}) = ${f(v, 3)} = ${f(100 * v, 0)}\%`;
+        const a = d.get(), c = Math.cos(a * Math.PI / 180), v = c ** 2;
+        return String.raw`E / E_0 = \cos(\ca{${a}^\circ}) = ${f(c, 3)}, \qquad I / \cc{I_0} = \cos^{2}(\ca{${a}^\circ}) = ${f(v, 3)} = ${f(100 * v, 0)}\%`;
       });
     },
     sid(card) {
