@@ -16,12 +16,13 @@ blockquote{margin:14px 0;padding:12px 18px;border-left:4px solid #b4532a;backgro
 <body><main><p class="back"><a href="talk.html">Presentation</a> · <a href="talk-script.html">中文版</a> · English</p>
 <h1>Paper Presentation Script</h1>
 <p>Use with the <a href="talk.html">presentation page</a>. Each part lists Show, Do and Say. Button names match the page.</p>
-<p>Structure: opening → 1 Problem → 2 Core method → 3 System → 4 Defect detection → 5 Results → 6 Assessment and next steps. Times assume a 25-minute talk.</p>
-<h2>Opening: thesis and structure (1 minute)</h2>
-<p><b>Show:</b> The thesis and the six-part structure at the top of the page.</p>
+<p>Structure: opening → 1 Problem → 2 Core method → 3 System → 4 Defect detection → 5 Results → 6 Assessment and next steps. Times assume a 26-minute talk.</p>
+<h2>Opening: the four overview cards (2 minutes)</h2>
+<p><b>Show:</b> The four overview cards at the top of the page: Problem, Before, This paper, Result.</p>
+<p><b>Do:</b> Point to the four cards in turn. Weak spots and Next steps are not part of the opening; they come in chapter 6.</p>
 <p><b>Say:</b></p>
-<blockquote><p>This talk presents the 2012 paper by Benmoussat et al. on surface defect detection for metal parts.</p><p>Thesis: metal surfaces reflect specularly, so under a single illumination the contrast of a defect is unstable. The authors image the part under several illumination conditions, stack the images into a pseudo-spectral cube, and compare each pixel with a background reference spectrum.</p><p>The talk covers the problem, the core method, the system, defect detection, the results, and an assessment with next steps.</p></blockquote>
-<h2>1 Problem: a single illumination can remove defect contrast (3 minutes)</h2>
+<blockquote><p>This talk presents the 2012 paper by Benmoussat et al. on surface defect detection for metal parts.</p><p>Problem: the same scratch is clear under white light and 505 nm, broken up under 470 nm, and almost gone under 850 nm. The question is how a camera can find defects reliably on shiny metal.</p><p>Before: the conventional approach picks one illumination first, then takes a photo and looks for defects; if the illumination is wrong, the defect does not appear in the image.</p><p>This paper: the authors switch the light source, take one image per illumination, and stack the images into a pseudo-spectral cube; each position's brightness record is compared with the background, and positions with a different pattern are marked as defects.</p><p>Result: when at least 90% of the defect pixels must be detected, the monochromatic combination flags less background than white light.</p><p>The talk then covers the problem, the core method, the system, defect detection, the results, and an assessment with next steps.</p></blockquote>
+<h2>1 Problem: a single illumination can remove defect contrast (2 minutes)</h2>
 <p><b>Show:</b> 1-1 the same scratch under different illuminations; 1-2 the bright reflection region on the metal surface.</p>
 <p><b>Do:</b> Open <a href="talk.html#kp-A4">1-1</a>, select <code>Defect III scratch</code>, then <code>White light</code>, <code>470 nm</code> and <code>850 nm</code> in turn. Open <a href="talk.html#kp-C1">1-2</a> and drag <code>Lamp azimuth (degrees)</code>.</p>
 <p><b>Say:</b></p>

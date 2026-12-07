@@ -584,10 +584,22 @@ dfn[data-term]{font-style:normal;font-weight:600;color:#2b2622;border-bottom:2px
 <header class="opening-header"><style>.opening-header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:start}.opening-header>*{grid-column:1}.opening-header>.site-qrs{grid-column:2;grid-row:1 / span 3;display:flex;gap:14px}.site-qr{width:112px;text-align:center;color:#7d6b58;font-size:12px;line-height:1.3;text-decoration:none}.site-qr img{display:block;width:112px;height:112px;background:#fff;border:1px solid #e7dccd;border-radius:8px;padding:5px;box-sizing:border-box}.site-qr span{display:block;margin-top:6px}</style><div class="site-qrs"><a class="site-qr" href="https://linchen1107.github.io/metal-defect-hsi-talk/"><img src="figs/qr-github-pages.svg" alt="QR code: https://linchen1107.github.io/metal-defect-hsi-talk/"><span>This site</span></a><a class="site-qr" href="https://github.com/linchen1107"><img src="figs/qr-github-profile.svg" alt="QR code: https://github.com/linchen1107"><span>GitHub: linchen1107</span></a></div><h1>Surface Defect Detection of Metal Parts:<br>Use of Multimodal Illuminations and Hyperspectral Imaging Algorithms</h1><p class="meta">Benmoussat et al., 2012 · <a href="talk-script.html">Talk script</a> · <a href="index.html">Full page</a> · <a href="annotated.html">Annotated paper, paragraph by paragraph</a></p></header>
 <section id="story" data-toc="group" data-toc-open data-tag="0" data-toc-name="What this paper does">
   <style>.talk-roadmap{margin:0 0 28px 1.2em;line-height:1.9}.chapter-next{margin:28px 0 0;padding:10px 16px;border-left:4px solid #b7791f;background:#fbf0dc;font-size:16px}.chapter-next b{color:#b7791f}</style>
-<div class="talk-thesis"><p class="chapter-lead">Shiny metal produces strong specular reflection, so under a single illumination the contrast of a defect is unstable. The authors image the part under many illumination conditions, stack the images into a pseudo-spectral cube, and compare each pixel with the background spectrum.</p><ol class="talk-roadmap"><li><a href="#ch-problem">Problem</a>: a single illumination can hide the defect.</li><li><a href="#ch-idea">Core idea</a>: obtain spectral information by switching the light source (main contribution).</li><li><a href="#ch-system">System</a>: polarization, imaging set-up, color channels, and the pseudo-spectral cube.</li><li><a href="#ch-detect">Detection</a>: SAM comparison with the background and a threshold.</li><li><a href="#ch-result">Results</a>: false alarm rates of white and monochromatic illumination.</li><li><a href="#ch-critique">Assessment</a>: limitations and future work.</li></ol></div>
-
-</section>
-<section id="ch-problem" class="talk-step" data-toc="group" data-tag="1" data-toc-name="Problem: a single illumination can hide the defect"><h2><span class="step-no">1</span>Problem: a single illumination can hide the defect</h2>
+<div class="paper-overview">
+    <article><span class="overview-label">Problem</span><h2>How can a computer find dents and scratches automatically?</h2>
+      <div class="overview-photos"><figure><img src="figs/benmoussat12-tab2-d3-WL-G-real.png" alt="The scratch is clearly visible under white light"><figcaption>White light: clear</figcaption></figure><figure><img src="figs/benmoussat12-tab2-d3-505-G-real.png" alt="The scratch is clearly visible under 505 nm lighting"><figcaption>505 nm: clear</figcaption></figure><figure><img src="figs/benmoussat12-tab2-d3-470-B-real.png" alt="Under 470 nm lighting the scratch shrinks to a few broken dots"><figcaption>470 nm: broken up</figcaption></figure><figure><img src="figs/benmoussat12-tab2-d3-850-R-real.png" alt="Under 850 nm lighting the scratch is almost invisible"><figcaption>850 nm: almost gone</figcaption></figure></div>
+      <p>How can a camera automatically find dents and scratches on shiny metal?</p><a class="overview-source" href="#s1">In the paper: Table II</a></article>
+    <article><span class="overview-label">Before</span><h2>Pick one light first, then take a photo and look for defects</h2>
+      <div class="overview-process"><span>Pick one light</span><i>→</i><span>Take a photo</span><i>→</i><span>Find defects</span></div>
+      <p>When designing an inspection system, you first choose the light's direction, color, and polarization so that the defect stands out. If the light is wrong, the defect does not show up in the photo. For example, the scratch in the Problem card almost disappears at 850 nm.</p><a class="overview-source" href="annotated.html#s1">In the paper: Section I</a>; <a class="overview-source" href="https://doi.org/10.1016/j.eswa.2010.11.030">Zhang et al., 2011</a></article>
+    <article><span class="overview-label">This paper</span><h2>Switch the light source, image each band, and stack the images into a pseudo-spectral cube</h2>
+      <div class="overview-method"><figure><div class="ov-stack"><img src="figs/benmoussat12-tab2-d3-850-R-real.png" alt=""><img src="figs/benmoussat12-tab2-d3-505-G-real.png" alt=""><img src="figs/benmoussat12-tab2-d3-WL-G-real.png" alt="Photos of the same scratch under different lighting, stacked together"></div><figcaption>One photo for each light</figcaption></figure><i>→</i><figure class="ov-wide"><canvas class="ov-bars" width="420" height="237" aria-label="Brightness at a point on the scratch divided by brightness at a background point, across the 12 monochromatic-light components"></canvas><figcaption>Scratch brightness ÷ background brightness</figcaption></figure><i>→</i><figure><canvas class="ov-mask" aria-label="The scratch outlined by SAM using the 12 monochromatic-light components"></canvas><figcaption>SAM outlines the scratch</figcaption></figure></div>
+      <p class="ov-legend">Middle: if the dark spot were only a shadow, it would be equally dark under every light and the line would be flat. The scratch is much darker in visible light and only slightly darker in near-infrared. <span class="ov-gray">Gray dots</span> mean the photo is overexposed (brightness 255), so no comparison is possible. Right: the <span class="ov-k1">gold diagonal band</span> is the scratch that was found. The scattered small dots are background pixels wrongly flagged (<span class="ov-far"></span>).</p>
+      <p>At each position, line up the brightness under all the lights as a string of numbers (a brightness record) and compare it with the background. Places whose pattern differs are outlined.</p><a class="overview-source" href="#kp-D1">In the paper: Section II–III</a></article>
+    <article><span class="overview-label">Result</span><h2>Monochromatic illumination yields fewer false alarms than white light</h2>
+      <div class="overview-finding"><span>SAM comparison in Fig. 3</span><b>Monochromatic light gives fewer false alarms than white light</b><span>Ranking by average false alarm rate: 6 methods compared (Table III)</span></div>
+      <p>The test used 3 artificial defects: a dent 2 mm in diameter, small dents about 0.5 mm in diameter, and a scratch 6 mm long. Each method was first tuned to find at least 90% of the defect pixels. Then the share of background wrongly flagged was compared.</p><a class="overview-source" href="#s5">In the paper: Table III, Fig. 3</a></article>
+  </div>
+</section><section id="ch-problem" class="talk-step" data-toc="group" data-tag="1" data-toc-name="Problem: a single illumination can hide the defect"><h2><span class="step-no">1</span>Problem: a single illumination can hide the defect</h2>
 <p class="chapter-lead">The same scratch is distinct under white light and 505 nm, fragmented under 470 nm, and nearly invisible under 850 nm. The cause is specular reflection: the recorded brightness depends on the light source, the surface orientation, and the camera position.</p>
 <section class="kp" id="kp-A4" data-kp="A4" data-toc="item" data-tag="1-1" data-toc-name="Defect contrast under different illuminations">
     <h3><span class="chip">1-1</span>How white light and monochromatic light differ in photos</h3>
@@ -1076,6 +1088,41 @@ dfn[data-term]{font-style:normal;font-weight:600;color:#2b2622;border-bottom:2px
 <script src="algorithms-guide.js?v=image-20261005-en2"></script>
 <script src="extra-lessons.js?v=20261005-1-en4"></script>
 <script src="algorithm-lessons.js?v=readable-20261005-4-en4"></script>
+<script>
+/* opening "Author" card: real data, defect III (scratch), 12 monochromatic components, SAM with t4 */
+(function () {
+  const A = PR.algorithmData, D = A.defect(3), idx = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+  const val = (x, y) => idx.map(i => D.raw[i * D.N + y * D.W + x]);
+  const scratch = val(100, 73), bg = val(150, 110);
+  const bars = document.querySelector('.ov-bars'), b = bars.getContext('2d');
+  const BW = bars.width, BH = bars.height, L = 40, R = 12, T = 16, B = BH - 62, n = idx.length;
+  const X = j => L + (BW - L - R) * j / (n - 1), Y = v => B - (B - T) * Math.min(v, 1.1) / 1.1;
+  b.font = '24px sans-serif'; b.fillStyle = '#a3afbf'; b.textAlign = 'right'; b.textBaseline = 'middle';
+  [0.5, 1].forEach(v => { b.fillText(String(v), L - 6, Y(v)); });
+  b.strokeStyle = '#64748b'; b.setLineDash([5, 5]); b.beginPath(); b.moveTo(L, Y(1)); b.lineTo(BW - R, Y(1)); b.stroke(); b.setLineDash([]);
+  const nir = idx.findIndex(i => HSI.bands[i].startsWith('780'));
+  b.strokeStyle = '#2b3643'; b.beginPath(); b.moveTo((X(nir - 1) + X(nir)) / 2, T); b.lineTo((X(nir - 1) + X(nir)) / 2, B); b.stroke();
+  b.textAlign = 'center'; b.textBaseline = 'top';
+  b.fillText('Visible', (X(0) + X(nir - 1)) / 2, B + 32); b.fillText('Near-IR', (X(nir) + X(n - 1)) / 2, B + 32);
+  b.font = '22px sans-serif'; b.fillText('470', X(0), B + 4); b.fillText('630', X(nir - 1), B + 4); b.fillText('940 nm', X(n - 1) - 26, B + 4);
+  const ok = idx.map((_, j) => scratch[j] < 255 && bg[j] < 255), ratio = idx.map((_, j) => scratch[j] / bg[j]);
+  b.strokeStyle = '#fbbf24'; b.lineWidth = 4; b.beginPath(); let first = true;
+  idx.forEach((_, j) => { if (!ok[j]) return; first ? b.moveTo(X(j), Y(ratio[j])) : b.lineTo(X(j), Y(ratio[j])); first = false; }); b.stroke();
+  idx.forEach((_, j) => {
+    b.beginPath(); b.arc(X(j), ok[j] ? Y(ratio[j]) : Y(1), 8, 0, 2 * Math.PI);
+    if (ok[j]) { b.fillStyle = '#fbbf24'; b.fill(); } else { b.strokeStyle = '#94a3b8'; b.lineWidth = 2.5; b.stroke(); }
+  });
+  const s = A.score('SAM', 3, idx, 't4'), hit = A.farAt(s, D.gt), eta = hit.eta;
+  document.querySelector('.ov-far').textContent = (hit.far * 100).toFixed(2) + '% of the background, about ' + hit.fp + ' pixels';
+  const mask = document.querySelector('.ov-mask'); mask.width = D.W; mask.height = D.H;
+  const m = mask.getContext('2d'), img = m.createImageData(D.W, D.H);
+  for (let i = 0; i < D.N; i++) {
+    const g = D.raw[5 * D.N + i] * 0.35;
+    img.data.set(s[i] >= eta ? [251, 191, 36, 255] : [g, g, g, 255], i * 4);
+  }
+  m.putImageData(img, 0, 0);
+})();
+</script>
 <script>
   if (location.search.indexOf('selftest') >= 0) {
     var s = document.createElement('script'); s.src = '_work/selftest.js'; document.body.appendChild(s);
